@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторна 6 — Fastify</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 0 16px;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        input, textarea, button {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 16px;
+            cursor: pointer;
+            background: #1e293b;
+            color: #fff;
+            border: none;
+            padding: 10px;
+        }
+
+        #status {
+            margin-top: 14px;
+            font-weight: bold;
+        }
+
+        .ok {
+            color: green;
+        }
+
+        .err {
+            color: crimson;
+        }
+    </style>
+</head>
+<body>
+    <h1>Зворотний зв'язок</h1>
+
+    <form id="contactForm">
+        <label for="name">Ім'я:</label>
+        <input type="text" id="name" name="name" required>
+
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" required>
+
+        <label for="subject">Тема:</label>
+        <input type="text" id="subject" name="subject" required>
+
+        <label for="rating">Оцінка (від 1 до 5):</label>
+        <input type="number" id="rating" name="rating" min="1" max="5" step="1" value="5" required>
+
+        <label for="message">Повідомлення:</label>
+        <textarea id="message" name="message" rows="4" required></textarea>
+
+        <button type="submit">Надіслати</button>
+    </form>
+
+    <div id="status"></div>
+
+    <script>
+    const form = document.getElementById('contactForm');
+    const statusBox = document.getElementById('status');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      statusBox.textContent = 'Надсилання...';
+      statusBox.className = '';
+
+      const payload = {
+        name: form.name.value,
+        email: form.email.value,
+        subject: form.subject.value,
+        rating: Number(form.rating.value),
+        message: form.message.value
+      };
+
+      try {
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.ok) {
+          statusBox.textContent = `Успіх (${response.status}): ${data.message} ID: ${data.id}`;
+          statusBox.className = 'ok';
+          form.reset();
+        } else {
+          statusBox.textContent = `Помилка (${response.status}): ${data.error}`;
+          statusBox.className = 'err';
+        }
+      } catch (err) {
+        statusBox.textContent = 'Помилка з’єднання із сервером.';
+        statusBox.className = 'err';
+      }
+    });
+    </script>
+</body>
+</html>
